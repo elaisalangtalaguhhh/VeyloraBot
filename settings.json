@@ -22,24 +22,10 @@
       "enabled": false,
       "password": "DarkZyroxbading"
     },
-    "anti-afk": {
-      "enabled": true,
-      "sneak": true
-    },
     "join-cycle": {
       "enabled": true,
       "interval-minutes": 10,
       "stay-seconds": 60
-    },
-    "chat-messages": {
-      "enabled": true,
-      "repeat": true,
-      "repeat-delay": 120,
-      "messages": [
-        "I'm a regular player",
-        "Subscribe to SoloPlayz!",
-        "Want Cheap Premium Server? https://discord.gg/VRMUnDkf95"
-      ]
     },
     "chat-log": true,
     "auto-reconnect": true,
