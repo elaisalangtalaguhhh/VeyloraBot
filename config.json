@@ -1,6 +1,8 @@
 {
-  "serverHost": "example.aternos.me",
-  "serverPort": 12345,
-  "botUsername": "MyBot",
-  "botChunk": 1
+  "serverHost": "veylora.mrlmc.xyz",
+  "serverPort": 25565,
+  "botUsername": "VeyloraBot",
+  "botChunk": 1,
+  "joinIntervalMinutes": 10,
+  "stayDurationSeconds": 60
 }
