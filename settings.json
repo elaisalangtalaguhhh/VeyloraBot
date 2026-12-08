@@ -1,14 +1,14 @@
 {
-  "name": "AFK Bot",
+  "name": "VeyloraLogs",
   "bot-account": {
-    "username": "EatSheesh",
+    "username": "Veylora",
     "password": "",
     "type": "offline"
   },
   "server": {
-    "ip": "eatsheesh.mrlmc.xyz",
-    "port": 19217,
-    "version": "1.20.1",
+    "ip": "veylora.mrlmc.xyz",
+    "port": 25565,
+    "version": "1.16",
     "try-creative": false
   },
   "position": {
