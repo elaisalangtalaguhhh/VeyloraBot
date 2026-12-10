@@ -2,7 +2,7 @@
 // Forwards TikTok LIVE chat, follows and gifts to Minecraft through the bot.
 const { TikTokLiveConnection, WebcastEvent } = require("tiktok-live-connector");
 
-const USERNAME = (process.env.TIKTOK_USERNAME || "veylorasmpz").replace(/^@/, "").trim();
+const USERNAME = (process.env.TIKTOK_USERNAME || "jcccngot").replace(/^@/, "").trim();
 
 // Removing line breaks stops a viewer from sneaking a /command onto a second line.
 const clean = (text) =>
@@ -49,13 +49,13 @@ module.exports = function startTikTok(getBot, log) {
       signApiKey: process.env.EULER_API_KEY || undefined,
     });
     live.on(WebcastEvent.CHAT, (d) =>
-      push(`[TikTok] ${clean(d.user?.nickname)}: ${clean(d.comment)}`));
+      push(`[TikTok] ${clean(d.user?.nickname)}: ${clean(d.content || d.comment)}`));
     live.on(WebcastEvent.FOLLOW, (d) =>
       push(`[TikTok] ${clean(d.user?.nickname)} followed!`));
     live.on(WebcastEvent.GIFT, (d) => {
-      const gift = d.giftDetails || {};
-      if (gift.giftType === 1 && !d.repeatEnd) return; // wait for the combo to end
-      push(`[TikTok] ${clean(d.user?.nickname)} sent ${d.repeatCount || 1}x ${clean(gift.giftName) || "a gift"}`);
+      const gift = d.gift || {};
+      if (gift.type === 1 && !d.repeatEnd) return; // wait for the combo to end
+      push(`[TikTok] ${clean(d.user?.nickname)} sent ${d.repeatCount || 1}x ${clean(gift.name) || "a gift"}`);
     });
     live.on("disconnected", () => {
       log("[TikTok] Disconnected, retrying in 60s");
