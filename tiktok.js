@@ -2,7 +2,7 @@
 // Forwards TikTok LIVE chat, follows and gifts to Minecraft through the bot.
 const { TikTokLiveConnection, WebcastEvent } = require("tiktok-live-connector");
 
-const USERNAME = (process.env.TIKTOK_USERNAME || "jcccngot").replace(/^@/, "").trim();
+const USERNAME = (process.env.TIKTOK_USERNAME || "veylorasmpz").replace(/^@/, "").trim();
 
 // Removing line breaks stops a viewer from sneaking a /command onto a second line.
 const clean = (text) =>
