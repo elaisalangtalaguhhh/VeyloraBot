@@ -14,10 +14,26 @@ const https = require("https");
 // ============================================================
 const app = express();
 app.use(express.json());
-// The dashboard is public, so remote control stays off unless you turn it on
+// The dashboard is public, so remote control stays off unless you turn it on.
+// Set ENABLE_WEB_CONTROL=true AND CONTROL_PASSWORD=<something> on Render.
+// The dashboard asks for the password once per browser tab.
 app.post(["/start", "/stop", "/command"], (req, res, next) => {
-  if (process.env.ENABLE_WEB_CONTROL === "true") return next();
-  res.json({ success: false, msg: "Web control is disabled." });
+  if (process.env.ENABLE_WEB_CONTROL !== "true") {
+    return res.json({
+      success: false,
+      msg: "Web control is disabled. Set ENABLE_WEB_CONTROL=true (and CONTROL_PASSWORD) in your Render environment.",
+    });
+  }
+  const password = process.env.CONTROL_PASSWORD;
+  if (password) {
+    const given = String(req.get("x-control-key") || "");
+    const a = Buffer.from(given);
+    const b = Buffer.from(password);
+    if (a.length !== b.length || !require("crypto").timingSafeEqual(a, b)) {
+      return res.json({ success: false, msg: "Wrong or missing control password.", needsPassword: true });
+    }
+  }
+  next();
 });
 const PORT = process.env.PORT || 5000;
 
@@ -248,16 +264,25 @@ app.get('/', (req, res) => {
             }
           }
 
+          function ctlHeaders(extra) {
+            var h = extra || {};
+            var k = sessionStorage.getItem('ctlkey');
+            if (k === null) { k = prompt('Control password (leave empty if none):') || ''; sessionStorage.setItem('ctlkey', k); }
+            h['x-control-key'] = k;
+            return h;
+          }
+          function ctlCheck(data) { if (data && data.needsPassword) sessionStorage.removeItem('ctlkey'); return data; }
+
           async function startBot() {
-            const r = await fetch('/start', { method: 'POST' });
-            const data = await r.json();
+            const r = await fetch('/start', { method: 'POST', headers: ctlHeaders() });
+            const data = ctlCheck(await r.json());
             alert(data.success ? 'Bot started!' : data.msg);
             update();
           }
 
           async function stopBot() {
-            const r = await fetch('/stop', { method: 'POST' });
-            const data = await r.json();
+            const r = await fetch('/stop', { method: 'POST', headers: ctlHeaders() });
+            const data = ctlCheck(await r.json());
             alert(data.success ? 'Bot stopped!' : data.msg);
             update();
           }
@@ -922,6 +947,15 @@ app.get("/logs", (req, res) => {
               if (e.key === 'Enter') sendCommand();
             });
 
+            function ctlHeaders(extra) {
+              var h = extra || {};
+              var k = sessionStorage.getItem('ctlkey');
+              if (k === null) { k = prompt('Control password (leave empty if none):') || ''; sessionStorage.setItem('ctlkey', k); }
+              h['x-control-key'] = k;
+              return h;
+            }
+            function ctlCheck(data) { if (data && data.needsPassword) sessionStorage.removeItem('ctlkey'); return data; }
+
             function sendCommand() {
               var cmd = input.value.trim();
               if (!cmd) return;
@@ -932,11 +966,12 @@ app.get("/logs", (req, res) => {
 
               fetch('/command', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: ctlHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify({ command: cmd })
               })
               .then(function(r) { return r.json(); })
               .then(function(data) {
+                ctlCheck(data);
                 if (data.msg) {
                   data.msg.split('\\n').forEach(function(line) {
                     appendLocalEntry(line, data.success ? 'default' : 'error');

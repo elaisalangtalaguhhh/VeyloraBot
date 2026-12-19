@@ -10,3 +10,12 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20
+      - key: ENABLE_WEB_CONTROL
+        value: "true"
+      - key: CONTROL_PASSWORD
+        sync: false   # Render will ask you for this value; pick something strong
+      # Optional:
+      # - key: TIKTOK_USERNAME
+      #   value: veylorasmpz
+      # - key: TIKTOK_AUTOSTART
+      #   value: "true"   # skip the "tiktok start" chat command
